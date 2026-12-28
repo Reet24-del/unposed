@@ -113,6 +113,8 @@ function createWindow() {
             contextIsolation: true,
             sandbox: true,
             nodeIntegration: false,
+            // Keep capturing at full speed when another window is in front.
+            backgroundThrottling: false,
         },
     });
 
