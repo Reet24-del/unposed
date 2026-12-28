@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self' blob:; media-src blob:;">
+    <title>Unposed</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">Unposed <span class="tag">a photo booth that waits for the real you</span></div>
+        <div class="topbar-right">
+            <span id="status-badge" class="badge">Camera off</span>
+        </div>
+    </header>
+
+    <div id="error-banner" class="banner" hidden>
+        <strong id="error-title">Something went wrong</strong>
+        <span id="error-message"></span>
+    </div>
+
+    <!-- 1. Consent ---------------------------------------------------------->
+    <section id="screen-consent" class="screen">
+        <div class="card consent">
+            <h1>Before the camera turns on</h1>
+            <p>Unposed uses your camera to notice three things while you sit in front of it:
+               when you blink, when you smile, and when your mouth is moving. It also reads
+               your pulse from your face so it can write it on the photo.</p>
+            <ul class="facts">
+                <li><strong>On this computer:</strong> the Presage SmartSpectra SDK reads those
+                    signals from the video on your computer. Unposed never uploads your video or your photos.</li>
+                <li><strong>Saved only when you say so:</strong> a photo is kept only when you press
+                    <em>Save</em>. It goes to your Pictures/Unposed folder, and you can delete that
+                    folder from inside the app at any time.</li>
+                <li><strong>Presage telemetry is off:</strong> Unposed turns off the SDK's usage
+                    telemetry. The SDK still talks to Presage to check the API key.</li>
+                <li><strong>Not a health tool:</strong> the pulse on the photo is for fun.
+                    It is not a medical reading.</li>
+                <li><strong>Only you:</strong> please only take photos of people who are in on it.</li>
+            </ul>
+            <div class="row">
+                <button id="btn-consent-yes" class="primary">Turn on the camera</button>
+                <button id="btn-consent-no">Not now</button>
+            </div>
+            <p id="consent-declined" class="muted" hidden>No problem. The camera stays off. Press
+                <em>Turn on the camera</em> whenever you're ready.</p>
+        </div>
+    </section>
+
+    <!-- 1b. Missing API key ------------------------------------------------->
+    <section id="screen-setup" class="screen" hidden>
+        <div class="card consent">
+            <h1>One setup step left</h1>
+            <p>Unposed needs a SmartSpectra API key. Copy <code>.env.example</code> to
+               <code>.env</code> in the app folder, paste your key from
+               physiology.presagetech.com after <code>SMARTSPECTRA_API_KEY=</code>,
+               then restart with <code>npm start</code>.</p>
+        </div>
+    </section>
+
+    <!-- 2. Booth ------------------------------------------------------------>
+    <section id="screen-booth" class="screen" hidden>
+        <div class="booth">
+            <div class="stage">
+                <video id="preview" autoplay playsinline muted></video>
+                <div id="hint" class="hint">Starting the camera…</div>
+                <div id="flash" class="flash"></div>
+                <div id="overlay-count" class="overlay-count" hidden></div>
+                <div id="overlay-msg" class="overlay-msg" hidden></div>
+            </div>
+
+            <aside class="side">
+                <div class="chips">
+                    <div class="chip" id="chip-face"><span class="chip-label">Face</span><span class="chip-value" id="v-face">looking…</span></div>
+                    <div class="chip" id="chip-eyes"><span class="chip-label">Eyes</span><span class="chip-value" id="v-eyes">measuring…</span></div>
+                    <div class="chip" id="chip-smile"><span class="chip-label">Smile</span><span class="chip-value" id="v-smile">measuring…</span>
+                        <div class="meter"><div id="smile-meter"></div></div></div>
+                    <div class="chip" id="chip-mouth"><span class="chip-label">Mouth</span><span class="chip-value" id="v-mouth">measuring…</span></div>
+                    <div class="chip" id="chip-pulse"><span class="chip-label">Pulse</span><span class="chip-value" id="v-pulse">measuring…</span></div>
+                </div>
+
+                <button id="btn-unposed" class="primary big" disabled>Take an Unposed photo</button>
+                <p class="muted small" id="unposed-help">Waits for face readings before it unlocks.
+                    Then just be yourself for 4 seconds and it keeps the best moment.</p>
+                <button id="btn-timer">Plain 3-second timer</button>
+
+                <details class="more">
+                    <summary>More</summary>
+                    <label class="toggle"><input type="checkbox" id="opt-mirror" checked> Mirror the photo like the preview</label>
+                    <button id="btn-test">Run the 20 vs 20 blink test</button>
+                    <button id="btn-open-folder">Open my Unposed folder</button>
+                    <button id="btn-delete-all" class="danger">Delete all my Unposed photos</button>
+                    <button id="btn-camera-off">Turn the camera off</button>
+                </details>
+            </aside>
+        </div>
+    </section>
+
+    <!-- 3. Result ----------------------------------------------------------->
+    <section id="screen-result" class="screen" hidden>
+        <div class="result">
+            <img id="result-img" alt="Your Unposed photo">
+            <div class="result-side">
+                <h2 id="result-title">Here's your moment</h2>
+                <p id="result-why" class="muted"></p>
+                <div class="row">
+                    <button id="btn-save" class="primary">Save</button>
+                    <button id="btn-discard">Discard</button>
+                </div>
+                <p id="result-saved" class="muted small" hidden></p>
+                <button id="btn-again">Take another</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Blink test ------------------------------------------------------->
+    <section id="screen-test" class="screen" hidden>
+        <div class="card consent">
+            <h1>The 20 vs 20 blink test</h1>
+            <p>Unposed takes 40 photos in a random order: 20 on a plain timer and 20 the Unposed way.
+               Sit naturally and don't try to hold your eyes open. Afterwards you'll see every photo
+               shuffled, without labels, and mark whether the eyes are open. That makes it a blind
+               check, so the app can't grade its own homework.</p>
+            <label class="toggle"><input type="number" id="opt-test-n" min="5" max="40" value="20"> photos of each kind</label>
+            <div class="row">
+                <button id="btn-test-start" class="primary">Start the test</button>
+                <button id="btn-test-cancel">Back to the booth</button>
+            </div>
+            <p id="test-progress" class="muted"></p>
+        </div>
+    </section>
+
+    <section id="screen-review" class="screen" hidden>
+        <div class="review">
+            <img id="review-img" alt="Test photo to label">
+            <div class="result-side">
+                <h2 id="review-title">Photo 1 of 40</h2>
+                <p class="muted">Are both eyes open in this photo? Keyboard: <kbd>O</kbd> open, <kbd>C</kbd> closed or half-closed.</p>
+                <div class="row">
+                    <button id="btn-label-open" class="primary">Eyes open</button>
+                    <button id="btn-label-closed">Closed or half-closed</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-results" class="screen" hidden>
+        <div class="card consent">
+            <h1>Blink test results</h1>
+            <table class="results">
+                <thead><tr><th></th><th>Photos</th><th>Eyes closed or half-closed</th><th>Rate</th></tr></thead>
+                <tbody id="results-body"></tbody>
+            </table>
+            <p class="muted small">One person, one room, one lighting setup. It's a fair check of this app on you, not a study.</p>
+            <label class="toggle"><input type="checkbox" id="opt-save-test-photos"> Also save the 40 test photos</label>
+            <div class="row">
+                <button id="btn-results-save" class="primary">Save results</button>
+                <button id="btn-results-done">Back to the booth</button>
+            </div>
+            <p id="results-saved" class="muted small" hidden></p>
+        </div>
+    </section>
+
+    <footer class="foot">Built with the Presage SmartSpectra SDK · for fun and wellbeing, not medical use</footer>
+
+    <script src="./dist/renderer.bundle.js"></script>
+</body>
+</html>

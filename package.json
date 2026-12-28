@@ -1,0 +1,26 @@
+{
+  "name": "unposed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A photo booth that waits for the real you: it keeps the frame where you're smiling, your mouth is still and you're furthest from a blink, using live signals from the Presage SmartSpectra SDK.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "npm run build:renderer && npm run build:preload",
+    "build:renderer": "esbuild src/renderer.js --bundle --outfile=dist/renderer.bundle.js --platform=browser --format=iife --log-level=warning",
+    "build:preload": "esbuild preload.js --bundle --outfile=dist/preload.bundle.js --platform=node --format=cjs --external:electron --log-level=warning",
+    "start": "npm run build && electron .",
+    "test": "node --test test/signals.test.js",
+    "summarize": "node scripts/summarize-blink-test.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "electron": "43.8.1",
+    "esbuild": "^0.25.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
