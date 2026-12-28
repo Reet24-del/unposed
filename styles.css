@@ -159,3 +159,6 @@ code, kbd { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; fo
 .results th, .results td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 
 .foot { text-align: center; color: var(--muted); font-size: 12px; padding: 10px; border-top: 1px solid var(--line); }
+
+/* Class rules such as .banner { display: flex } must not override [hidden]. */
+[hidden] { display: none !important; }
